@@ -1,12 +1,12 @@
 {
-  "projectId": "yttriferous-imprint-kt3g1",
-  "appId": "1:155009762504:web:f69e373a3c8c80698811fd",
-  "apiKey": "AIzaSyC-stgm3NMUN1fQinKx3Vg3nWYUXLY8p2A",
-  "authDomain": "yttriferous-imprint-kt3g1.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-ideagames-5fe8102a-3d03-4216-b4ce-01caf5bb180f",
-  "storageBucket": "yttriferous-imprint-kt3g1.firebasestorage.app",
-  "messagingSenderId": "155009762504",
-  "measurementId": "",
-  "oAuthClientId": "155009762504-qf93nmjcc1h0c3r5kbv59oo7qdk20qfa.apps.googleusercontent.com",
+  "projectId": "ideagames-de707",
+  "appId": "1:100355323507:web:cac2d001b926a948db9c06",
+  "apiKey": "AIzaSyDwXSe4-TKmW7aoUwpil7MMSnxYylp4jD0",
+  "authDomain": "ideagames-de707.firebaseapp.com",
+  "firestoreDatabaseId": "",
+  "storageBucket": "ideagames-de707.firebasestorage.app",
+  "messagingSenderId": "100355323507",
+  "measurementId": "G-8KGKR2170N",
+  "oAuthClientId": "",
   "recaptchaSiteKey": ""
 }
