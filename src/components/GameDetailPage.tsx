@@ -313,19 +313,30 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({
                   {t.downloadLinksSection || 'روابط التحميل'}
                 </span>
 
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2.5">
                   {game.downloadLinks && game.downloadLinks.length > 0 ? (
                     game.downloadLinks.map((link, idx) => (
-                      <a
-                        key={idx}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-sora text-xs font-bold text-white flex justify-between items-center transition-all shadow-md group border border-emerald-500/30"
-                      >
-                        <span className="truncate">{link.label || `رابط تحميل ${idx + 1}`}</span>
-                        <Download className="w-4 h-4 shrink-0 group-hover:translate-y-0.5 transition-transform" />
-                      </a>
+                      <div key={idx} className="flex flex-col gap-1 w-full">
+                        <a
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-sora text-xs font-bold text-white flex justify-between items-center transition-all shadow-md group border border-emerald-500/30"
+                        >
+                          <span className="truncate">{link.label || `رابط تحميل ${idx + 1}`}</span>
+                          <Download className="w-4 h-4 shrink-0 group-hover:translate-y-0.5 transition-transform" />
+                        </a>
+                        {link.notes && (
+                          <div className={`text-[11px] px-3 py-1.5 rounded-lg border flex items-center gap-1.5 leading-relaxed ${
+                            isLight 
+                              ? 'bg-amber-50 border-amber-200 text-amber-900' 
+                              : 'bg-amber-950/40 border-amber-800/50 text-amber-300'
+                          }`}>
+                            <span className="font-semibold shrink-0">📌 {isRtl ? 'ملاحظة:' : 'Note:'}</span>
+                            <span>{link.notes}</span>
+                          </div>
+                        )}
+                      </div>
                     ))
                   ) : (
                     <a

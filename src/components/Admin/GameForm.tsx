@@ -47,6 +47,7 @@ export const GameForm: React.FC<GameFormProps> = ({
   );
   const [newLinkLabel, setNewLinkLabel] = useState('');
   const [newLinkUrl, setNewLinkUrl] = useState('');
+  const [newLinkNotes, setNewLinkNotes] = useState('');
 
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
 
@@ -165,11 +166,13 @@ export const GameForm: React.FC<GameFormProps> = ({
         ...downloadLinks,
         {
           label: newLinkLabel.trim() || (isRtl ? `رابط تحميل ${downloadLinks.length + 1}` : `Download Link ${downloadLinks.length + 1}`),
-          url: newLinkUrl.trim()
+          url: newLinkUrl.trim(),
+          notes: newLinkNotes.trim() || undefined
         }
       ]);
       setNewLinkLabel('');
       setNewLinkUrl('');
+      setNewLinkNotes('');
     }
   };
 
@@ -597,9 +600,10 @@ export const GameForm: React.FC<GameFormProps> = ({
             </span>
           </div>
 
-          {/* Form to add a download link */}
+          {/* Form to add a download link with 3 fields */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2 bg-slate-950 p-3 rounded-lg border border-slate-800">
-            <div className="md:col-span-4">
+            <div className="md:col-span-3">
+              <label className="block text-[10px] text-slate-400 font-mono mb-1">{isRtl ? 'اسم الرابط' : 'Link Label'}</label>
               <input
                 type="text"
                 value={newLinkLabel}
@@ -608,7 +612,8 @@ export const GameForm: React.FC<GameFormProps> = ({
                 className="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-emerald-500 w-full"
               />
             </div>
-            <div className="md:col-span-6">
+            <div className="md:col-span-4">
+              <label className="block text-[10px] text-slate-400 font-mono mb-1">{isRtl ? 'الرابط' : 'URL'}</label>
               <input
                 type="url"
                 value={newLinkUrl}
@@ -617,11 +622,21 @@ export const GameForm: React.FC<GameFormProps> = ({
                 className="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-emerald-500 w-full"
               />
             </div>
-            <div className="md:col-span-2">
+            <div className="md:col-span-3">
+              <label className="block text-[10px] text-slate-400 font-mono mb-1">{isRtl ? 'ملاحظات' : 'Notes'}</label>
+              <input
+                type="text"
+                value={newLinkNotes}
+                onChange={(e) => setNewLinkNotes(e.target.value)}
+                placeholder={t.downloadLinkNotes}
+                className="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-emerald-500 w-full"
+              />
+            </div>
+            <div className="md:col-span-2 flex items-end">
               <button
                 type="button"
                 onClick={handleAddDownloadLink}
-                className="w-full h-full bg-emerald-600 hover:bg-emerald-500 text-white font-sora text-xs font-bold rounded-lg py-2 flex items-center justify-center gap-1 transition-colors"
+                className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-sora text-xs font-bold rounded-lg py-2 flex items-center justify-center gap-1 transition-colors h-[34px]"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t.addDownloadLink}</span>
@@ -633,22 +648,27 @@ export const GameForm: React.FC<GameFormProps> = ({
           {downloadLinks.length > 0 && (
             <div className="flex flex-col gap-2 mt-1">
               {downloadLinks.map((link, idx) => (
-                <div key={idx} className="flex items-center justify-between bg-slate-950 border border-slate-800/80 rounded-lg p-2.5 text-xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between bg-slate-950 border border-slate-800/80 rounded-lg p-2.5 text-xs gap-2">
+                  <div className="flex flex-wrap items-center gap-2.5 min-w-0">
                     <span className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-mono text-[10px] shrink-0 font-bold">
                       {idx + 1}
                     </span>
-                    <span className="font-sora font-semibold text-white truncate shrink-0 max-w-[150px]">
+                    <span className="font-sora font-semibold text-white truncate max-w-[150px]">
                       {link.label || `Download Link ${idx + 1}`}
                     </span>
                     <span className="font-mono text-[11px] text-slate-400 truncate max-w-xs underline">
                       {link.url}
                     </span>
+                    {link.notes && (
+                      <span className="text-[10px] font-sans bg-slate-900 border border-slate-800 text-amber-300 px-2 py-0.5 rounded">
+                        📝 {link.notes}
+                      </span>
+                    )}
                   </div>
                   <button
                     type="button"
                     onClick={() => handleRemoveDownloadLink(idx)}
-                    className="text-slate-500 hover:text-rose-400 p-1 transition-colors"
+                    className="text-slate-500 hover:text-rose-400 p-1 transition-colors self-end sm:self-center"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

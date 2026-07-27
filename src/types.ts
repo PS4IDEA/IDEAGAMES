@@ -10,6 +10,7 @@ export interface LocalizedString {
 export interface DownloadLink {
   label?: string;
   url: string;
+  notes?: string;
 }
 
 export interface Game {

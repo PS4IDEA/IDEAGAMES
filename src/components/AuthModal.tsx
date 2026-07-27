@@ -39,15 +39,37 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const [unauthorizedDomain, setUnauthorizedDomain] = useState<boolean>(false);
+
+  const handleAuthError = (err: any) => {
+    console.error(err);
+    if (err.code === 'auth/unauthorized-domain' || err.message?.includes('unauthorized-domain')) {
+      setUnauthorizedDomain(true);
+      setErrorMsg(
+        isRtl 
+          ? `النطاق الحالية غير مصرح بها في مشروع Firebase الخاص بك (ideagames-de707).`
+          : `Current domain is not authorized in your Firebase Project (ideagames-de707).`
+      );
+    } else if (err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
+      setErrorMsg(isRtl ? 'بيانات الدخول غير صحيحة' : 'Invalid email or password');
+    } else if (err.code === 'auth/email-already-in-use') {
+      setErrorMsg(isRtl ? 'البريد الإلكتروني مستخدم بالفعل' : 'Email is already in use');
+    } else if (err.code === 'auth/weak-password') {
+      setErrorMsg(isRtl ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل' : 'Password must be at least 6 characters');
+    } else {
+      setErrorMsg(err.message || 'Authentication error');
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     try {
       setLoading(true);
       setErrorMsg(null);
+      setUnauthorizedDomain(false);
       await signInWithPopup(auth, googleProvider);
       onClose();
     } catch (err: any) {
-      console.error(err);
-      setErrorMsg(err.message || 'Failed to sign in with Google');
+      handleAuthError(err);
     } finally {
       setLoading(false);
     }
@@ -60,6 +82,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       setLoading(true);
       setErrorMsg(null);
+      setUnauthorizedDomain(false);
       if (isRegister) {
         await createUserWithEmailAndPassword(auth, email, password);
       } else {
@@ -67,16 +90,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       }
       onClose();
     } catch (err: any) {
-      console.error(err);
-      if (err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
-        setErrorMsg(isRtl ? 'بيانات الدخول غير صحيحة' : 'Invalid email or password');
-      } else if (err.code === 'auth/email-already-in-use') {
-        setErrorMsg(isRtl ? 'البريد الإلكتروني مستخدم بالفعل' : 'Email is already in use');
-      } else if (err.code === 'auth/weak-password') {
-        setErrorMsg(isRtl ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل' : 'Password must be at least 6 characters');
-      } else {
-        setErrorMsg(err.message || 'Authentication error');
-      }
+      handleAuthError(err);
     } finally {
       setLoading(false);
     }
@@ -168,9 +182,29 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           /* Auth Form */
           <div className="flex flex-col gap-4">
             {errorMsg && (
-              <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 p-3 rounded-xl text-xs font-sora flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{errorMsg}</span>
+              <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 p-3 rounded-xl text-xs font-sora flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-1">
+                  <span>{errorMsg}</span>
+                  {unauthorizedDomain && (
+                    <div className="mt-2 p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-[11px] text-slate-300 space-y-1.5 font-sans">
+                      <p className="font-semibold text-amber-400">
+                        {isRtl ? '💡 خطوات الحل في Firebase Console:' : '💡 Fix Steps in Firebase Console:'}
+                      </p>
+                      <ol className="list-decimal list-inside space-y-1 text-slate-400">
+                        <li>{isRtl ? 'افتح Firebase Console ثم اختر مشروعك (ideagames-de707)' : 'Open Firebase Console and select ideagames-de707'}</li>
+                        <li>{isRtl ? 'اذهب إلى Authentication ➔ Settings ➔ Authorized domains' : 'Go to Authentication ➔ Settings ➔ Authorized domains'}</li>
+                        <li>{isRtl ? 'اضغط إضافة نطاق (Add domain) وأضف النطاقات التالية:' : 'Click Add domain and add:'}</li>
+                      </ol>
+                      <div className="bg-slate-900 p-2 rounded border border-slate-800 font-mono text-[10px] text-emerald-400 space-y-0.5">
+                        <div>• run.app</div>
+                        <div>• ideagames89.com</div>
+                        <div>• www.ideagames89.com</div>
+                        <div>• {typeof window !== 'undefined' ? window.location.hostname : ''}</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 

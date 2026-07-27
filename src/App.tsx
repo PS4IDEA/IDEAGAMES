@@ -209,6 +209,60 @@ export const App: React.FC = () => {
     return () => unsubscribeGames();
   }, []);
 
+  // Track explicit user navigation vs page refresh/reload
+  const isExplicitNavRef = React.useRef(false);
+
+  // Set manual scroll restoration on mount
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+  }, []);
+
+  // Save scroll position continuously as user scrolls or leaves/refreshes page
+  useEffect(() => {
+    const handleScroll = () => {
+      const pageKey = `scroll_pos_${window.location.search || 'home'}`;
+      if (window.scrollY > 0) {
+        sessionStorage.setItem(pageKey, window.scrollY.toString());
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('beforeunload', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('beforeunload', handleScroll);
+    };
+  }, [activePage, selectedGame?.id, selectedPlatform]);
+
+  // Restore scroll position after reload / refresh when content mounts
+  useEffect(() => {
+    if (isExplicitNavRef.current) {
+      isExplicitNavRef.current = false;
+      return;
+    }
+
+    const pageKey = `scroll_pos_${window.location.search || 'home'}`;
+    const savedScroll = sessionStorage.getItem(pageKey);
+
+    if (savedScroll) {
+      const targetY = parseInt(savedScroll, 10);
+      if (!isNaN(targetY) && targetY > 0) {
+        const timer1 = setTimeout(() => window.scrollTo(0, targetY), 50);
+        const timer2 = setTimeout(() => window.scrollTo(0, targetY), 200);
+        const timer3 = setTimeout(() => window.scrollTo(0, targetY), 600);
+
+        return () => {
+          clearTimeout(timer1);
+          clearTimeout(timer2);
+          clearTimeout(timer3);
+        };
+      }
+    }
+  }, [activePage, selectedGame?.id, games.length]);
+
   useEffect(() => {
     const handlePopState = () => {
       const params = new URLSearchParams(window.location.search);
@@ -246,11 +300,11 @@ export const App: React.FC = () => {
   };
 
   const handleNavigate = (page: ActivePage, platformFilter?: Platform | 'ALL') => {
+    isExplicitNavRef.current = true;
     if (platformFilter) {
       setSelectedPlatform(platformFilter);
     }
     setActivePage(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     const url = new URL(window.location.href);
     url.searchParams.set('page', page);
@@ -261,17 +315,25 @@ export const App: React.FC = () => {
       url.searchParams.delete('platform');
     }
     window.history.pushState({}, '', url.toString());
+
+    const newPageKey = `scroll_pos_${url.search || 'home'}`;
+    sessionStorage.removeItem(newPageKey);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectGame = (game: Game) => {
+    isExplicitNavRef.current = true;
     setSelectedGame(game);
     setActivePage('game-detail');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     const url = new URL(window.location.href);
     url.searchParams.set('page', 'game-detail');
     url.searchParams.set('id', game.id);
     window.history.pushState({}, '', url.toString());
+
+    const newPageKey = `scroll_pos_${url.search}`;
+    sessionStorage.removeItem(newPageKey);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // CRUD Actions
