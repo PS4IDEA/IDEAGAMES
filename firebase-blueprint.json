@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "users": {
+      "title": "User Profile",
+      "description": "User accounts logged in via Firebase Auth",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid"]
+    },
+    "games": {
+      "title": "Games Collection",
+      "description": "Game catalog items stored in Firestore",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "object" },
+        "platform": { "type": "string" },
+        "rating": { "type": "number" },
+        "status": { "type": "string" },
+        "coverImage": { "type": "string" },
+        "screenshots": { "type": "array" },
+        "description": { "type": "object" },
+        "trailerUrl": { "type": "string" },
+        "gameplayUrl": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "downloadLinks": { "type": "array" }
+      },
+      "required": ["id", "platform"]
+    },
+    "youtubeVideos": {
+      "title": "YouTube Videos",
+      "description": "Promotional and gameplay YouTube videos",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "youtubeUrl": { "type": "string" }
+      },
+      "required": ["id", "youtubeUrl"]
+    },
+    "apps": {
+      "title": "Apps Portfolio",
+      "description": "App portfolio items",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "icon": { "type": "string" },
+        "description": { "type": "object" },
+        "downloadUrl": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    }
+  }
+}

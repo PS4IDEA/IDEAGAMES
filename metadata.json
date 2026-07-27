@@ -1,0 +1,6 @@
+{
+  "name": "IDEAGAMES",
+  "description": "A high-performance gaming ecosystem and storefront with an admin control panel, game catalog management, bilingual AR/EN support, YouTube links, and custom apps portfolio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
