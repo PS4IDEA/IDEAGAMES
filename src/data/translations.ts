@@ -30,9 +30,8 @@ export const translations = {
 
     // Footer
     privacyPolicy: 'Privacy Policy',
-    terms: 'Terms',
-    support: 'Support',
-    contact: 'Contact',
+    aboutUs: 'About Us',
+    contact: 'Contact Us',
     rightsReserved: '© 2024 IDEAGAMES. ALL RIGHTS RESERVED.',
 
     // Catalog Page
@@ -195,8 +194,7 @@ export const translations = {
 
     // Footer
     privacyPolicy: 'سياسة الخصوصية',
-    terms: 'الشروط',
-    support: 'الدعم',
+    aboutUs: 'من نحن',
     contact: 'اتصل بنا',
     rightsReserved: '© ٢٠٢٤ IDEAGAMES. جميع الحقوق محفوظة.',
 

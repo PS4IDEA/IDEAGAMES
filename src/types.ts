@@ -64,7 +64,10 @@ export type ActivePage =
   | 'catalog' 
   | 'game-detail' 
   | 'admin' 
-  | 'admin-add-edit';
+  | 'admin-add-edit'
+  | 'privacy'
+  | 'about'
+  | 'contact';
 
 export type AdminTab = 
   | 'overview' 

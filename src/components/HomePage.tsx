@@ -108,71 +108,42 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 2. MY YOUTUBE CHANNEL SECTION */}
+      {/* 2. VIDEOS SECTION */}
       <section className={`flex flex-col gap-6 relative overflow-hidden rounded-xl border p-6 md:p-8 shadow-sm transition-colors ${
         isLight ? 'bg-white border-slate-200' : 'bg-slate-900 border-slate-800'
       }`}>
-        <div className="flex flex-col md:flex-row gap-8 items-center">
-          {/* Left Text */}
-          <div className="w-full md:w-1/3 flex flex-col gap-4">
-            <h2 className={`font-sora text-2xl md:text-3xl font-bold tracking-tight ${
-              isLight ? 'text-slate-900' : 'text-white'
-            }`}>
-              {t.youtubeSectionTitle}
-            </h2>
-            {t.youtubeSectionDesc && (
-              <p className={`text-xs md:text-sm leading-relaxed ${
-                isLight ? 'text-slate-600' : 'text-slate-400'
-              }`}>
-                {t.youtubeSectionDesc}
-              </p>
-            )}
-
-            <a 
-              href="https://youtube.com" 
-              target="_blank" 
-              rel="noreferrer"
-              className="w-fit flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-sora text-xs px-5 py-2.5 rounded-lg font-bold uppercase tracking-wider transition-colors shadow-sm"
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {videos.map((vid) => (
+            <div 
+              key={vid.id}
+              onClick={() => onOpenVideoModal(vid)}
+              className={`rounded-lg overflow-hidden relative group cursor-pointer aspect-video flex items-center justify-center border transition-all shadow-sm ${
+                isLight 
+                  ? 'bg-slate-100 border-slate-300 hover:border-blue-500' 
+                  : 'bg-slate-950 border-slate-800 hover:border-blue-500/50'
+              }`}
             >
-              <Play className="w-4 h-4 fill-white" />
-              <span>{t.subscribeNow}</span>
-            </a>
-          </div>
-
-          {/* Right Video Grid */}
-          <div className="w-full md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {videos.map((vid) => (
-              <div 
-                key={vid.id}
-                onClick={() => onOpenVideoModal(vid)}
-                className={`rounded-lg overflow-hidden relative group cursor-pointer aspect-video flex items-center justify-center border transition-all shadow-sm ${
-                  isLight 
-                    ? 'bg-slate-100 border-slate-300 hover:border-blue-500' 
-                    : 'bg-slate-950 border-slate-800 hover:border-blue-500/50'
-                }`}
-              >
-                {vid.thumbnailUrl ? (
-                  <img 
-                    src={vid.thumbnailUrl} 
-                    alt={vid.title} 
-                    className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-300" 
-                  />
-                ) : null}
-                <div className="w-10 h-10 rounded-full bg-slate-900/90 border border-slate-700 flex items-center justify-center z-10 text-white group-hover:text-blue-400 group-hover:scale-110 transition-all shadow-md">
-                  <Play className="w-5 h-5 fill-current ml-0.5" />
-                </div>
-                <div className="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/70 to-transparent z-10 flex flex-col gap-0.5">
-                  <p className="font-sora text-xs text-white font-semibold truncate">
-                    {vid.title}
-                  </p>
-                  <div className="flex items-center gap-2 font-mono text-[10px] text-slate-400">
-                    <span>{vid.views} views</span>
-                    {vid.duration && <span>• {vid.duration}</span>}
-                  </div>
+              {vid.thumbnailUrl ? (
+                <img 
+                  src={vid.thumbnailUrl} 
+                  alt={vid.title} 
+                  className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-300" 
+                />
+              ) : null}
+              <div className="w-10 h-10 rounded-full bg-slate-900/90 border border-slate-700 flex items-center justify-center z-10 text-white group-hover:text-blue-400 group-hover:scale-110 transition-all shadow-md">
+                <Play className="w-5 h-5 fill-current ml-0.5" />
+              </div>
+              <div className="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/70 to-transparent z-10 flex flex-col gap-0.5">
+                <p className="font-sora text-xs text-white font-semibold truncate">
+                  {vid.title}
+                </p>
+                <div className="flex items-center gap-2 font-mono text-[10px] text-slate-400">
+                  <span>{vid.views} views</span>
+                  {vid.duration && <span>• {vid.duration}</span>}
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </section>
 

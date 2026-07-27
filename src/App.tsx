@@ -13,11 +13,13 @@ import { Footer } from './components/Footer';
 import { HomePage } from './components/HomePage';
 import { CatalogPage } from './components/CatalogPage';
 import { GameDetailPage } from './components/GameDetailPage';
+import { PrivacyPage } from './components/PrivacyPage';
+import { AboutPage } from './components/AboutPage';
+import { ContactPage } from './components/ContactPage';
 import { AdminDashboard } from './components/Admin/AdminDashboard';
 import { VideoModal } from './components/VideoModal';
 import { SearchModal } from './components/SearchModal';
 import { AuthModal } from './components/AuthModal';
-import { SplashScreen } from './components/SplashScreen';
 import { 
   auth, 
   onAuthStateChanged, 
@@ -50,13 +52,15 @@ function cleanForFirestore<T extends Record<string, any>>(obj: T): any {
 
 export const App: React.FC = () => {
   // App state
-  const [showSplash, setShowSplash] = useState<boolean>(true);
   const [lang, setLang] = useState<Language>('ar'); // Default Arabic as requested in the context
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = localStorage.getItem('ideagames_theme');
     return (saved === 'light' || saved === 'dark') ? saved : 'dark';
   });
-  const [activePage, setActivePage] = useState<ActivePage>('home');
+  const [activePage, setActivePage] = useState<ActivePage>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return (params.get('page') as ActivePage) || 'home';
+  });
 
   const handleToggleTheme = () => {
     setTheme(prev => {
@@ -75,8 +79,18 @@ export const App: React.FC = () => {
       document.documentElement.classList.remove('light');
     }
   }, [theme]);
-  const [selectedPlatform, setSelectedPlatform] = useState<Platform | 'ALL'>('ALL');
-  const [selectedGame, setSelectedGame] = useState<Game | null>(null);
+  const [selectedPlatform, setSelectedPlatform] = useState<Platform | 'ALL'>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return (params.get('platform') as Platform) || 'ALL';
+  });
+  const [selectedGame, setSelectedGame] = useState<Game | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    if (id) {
+       return INITIAL_GAMES.find(g => g.id === id) || null;
+    }
+    return null;
+  });
   const [isAdminMode, setIsAdminMode] = useState<boolean>(false);
 
   // Data states
@@ -195,6 +209,37 @@ export const App: React.FC = () => {
     return () => unsubscribeGames();
   }, []);
 
+  useEffect(() => {
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const page = (params.get('page') as ActivePage) || 'home';
+      setActivePage(page);
+      
+      const platform = (params.get('platform') as Platform) || 'ALL';
+      setSelectedPlatform(platform);
+      
+      const id = params.get('id');
+      if (page === 'game-detail' && id) {
+         const game = games.find(g => g.id === id);
+         if (game) setSelectedGame(game);
+      }
+    };
+    
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [games]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('page') === 'game-detail' && params.get('id') && !selectedGame) {
+      const id = params.get('id');
+      const game = games.find(g => g.id === id);
+      if (game) {
+        setSelectedGame(game);
+      }
+    }
+  }, [games, selectedGame]);
+
   // Handlers
   const handleToggleLanguage = () => {
     setLang(prev => (prev === 'en' ? 'ar' : 'en'));
@@ -206,12 +251,27 @@ export const App: React.FC = () => {
     }
     setActivePage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('page', page);
+    url.searchParams.delete('id');
+    if (platformFilter && platformFilter !== 'ALL') {
+      url.searchParams.set('platform', platformFilter);
+    } else {
+      url.searchParams.delete('platform');
+    }
+    window.history.pushState({}, '', url.toString());
   };
 
   const handleSelectGame = (game: Game) => {
     setSelectedGame(game);
     setActivePage('game-detail');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('page', 'game-detail');
+    url.searchParams.set('id', game.id);
+    window.history.pushState({}, '', url.toString());
   };
 
   // CRUD Actions
@@ -398,11 +458,6 @@ export const App: React.FC = () => {
     <div className={`min-h-screen font-inter flex flex-col justify-between selection:bg-blue-600 selection:text-white transition-colors duration-200 ${
       theme === 'light' ? 'bg-slate-100 text-slate-900' : 'bg-slate-950 text-slate-100'
     }`}>
-      {/* Luxury Splash Screen */}
-      {showSplash && (
-        <SplashScreen onFinish={() => setShowSplash(false)} lang={lang} />
-      )}
-
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-blue-600 text-white px-5 py-3 rounded-xl shadow-2xl font-sora text-xs font-bold border border-blue-400/40 animate-bounce">
@@ -430,9 +485,8 @@ export const App: React.FC = () => {
           onDeleteApp={handleDeleteApp}
           onUpdateApp={handleUpdateApp}
           onPreviewGame={(g) => {
-            setSelectedGame(g);
             setIsAdminMode(false);
-            setActivePage('game-detail');
+            handleSelectGame(g);
           }}
         />
       ) : (
@@ -489,13 +543,25 @@ export const App: React.FC = () => {
                 allGames={games}
                 lang={lang}
                 theme={theme}
-                onBack={() => setActivePage('catalog')}
+                onBack={() => handleNavigate('catalog', selectedPlatform)}
                 onSelectGame={handleSelectGame}
               />
             )}
+
+            {activePage === 'privacy' && (
+              <PrivacyPage lang={lang} theme={theme} />
+            )}
+            
+            {activePage === 'about' && (
+              <AboutPage lang={lang} theme={theme} />
+            )}
+            
+            {activePage === 'contact' && (
+              <ContactPage lang={lang} theme={theme} />
+            )}
           </main>
 
-          <Footer lang={lang} theme={theme} />
+          <Footer lang={lang} theme={theme} onNavigate={(page) => handleNavigate(page as ActivePage)} />
         </div>
       )}
 

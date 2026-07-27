@@ -27,8 +27,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<'newest' | 'popular'>('newest');
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [itemsPerPage, setItemsPerPage] = useState<number>(12);
-  const [jumpPageInput, setJumpPageInput] = useState<string>('');
+  const itemsPerPage = 12;
 
   // Filter base games
   let baseFiltered = games.filter(g => g.status === 'LIVE' || !g.status);
@@ -200,15 +199,6 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
     if (newPage >= 1 && newPage <= totalPages) {
       setCurrentPage(newPage);
       window.scrollTo({ top: 100, behavior: 'smooth' });
-    }
-  };
-
-  const handleJumpPageSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const p = parseInt(jumpPageInput, 10);
-    if (!isNaN(p) && p >= 1 && p <= totalPages) {
-      handlePageChange(p);
-      setJumpPageInput('');
     }
   };
 
@@ -474,39 +464,19 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         )}
 
         {/* Pagination Controls */}
-        <div className={`flex flex-col md:flex-row items-center justify-between gap-4 mt-8 border rounded-xl p-4 shadow-sm transition-colors ${
+        <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 border rounded-xl p-4 shadow-sm transition-colors ${
           isLight ? 'bg-white border-slate-200' : 'bg-slate-900 border-slate-800'
         }`}>
-          {/* Status info & Items per page dropdown */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className={`font-sora text-xs ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-              {isRtl ? (
-                <span>الصفحة <strong className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{validCurrentPage}</strong> من <strong className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{totalPages}</strong> ({baseFiltered.length} لعبة)</span>
-              ) : (
-                <span>Page <strong className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{validCurrentPage}</strong> of <strong className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{totalPages}</strong> ({baseFiltered.length} games)</span>
-              )}
-            </div>
-
-            {/* Select Dropdown for Items Per Page */}
-            <div className="flex items-center gap-1.5 border-l border-slate-800/80 pl-3">
-              <span className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                {isRtl ? 'عرض:' : 'Show:'}
-              </span>
-              <select
-                value={itemsPerPage}
-                onChange={(e) => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1); }}
-                className={`border rounded-lg px-2 py-1 text-xs outline-none cursor-pointer font-mono ${
-                  isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-950 border-slate-800 text-white'
-                }`}
-              >
-                <option value={12} className="bg-slate-900">12</option>
-                <option value={24} className="bg-slate-900">24</option>
-                <option value={48} className="bg-slate-900">48</option>
-              </select>
-            </div>
+          {/* Status info */}
+          <div className={`font-sora text-xs ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+            {isRtl ? (
+              <span>الصفحة <strong className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{validCurrentPage}</strong> من <strong className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{totalPages}</strong> ({baseFiltered.length} لعبة)</span>
+            ) : (
+              <span>Page <strong className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{validCurrentPage}</strong> of <strong className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{totalPages}</strong> ({baseFiltered.length} games)</span>
+            )}
           </div>
 
-          {/* Page Buttons & Page Dropdown Selector */}
+          {/* Page Buttons */}
           <div className="flex items-center gap-1.5 flex-wrap justify-center">
             <button 
               onClick={() => handlePageChange(validCurrentPage - 1)}
@@ -565,52 +535,6 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             >
               <ChevronRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
             </button>
-          </div>
-
-          {/* Select Page Dropdown & Jump Form */}
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Direct Select Page Number Dropdown */}
-            <div className="flex items-center gap-1.5">
-              <span className={`text-xs font-sora ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                {isRtl ? 'اختر صفحة:' : 'Select Page:'}
-              </span>
-              <select
-                value={validCurrentPage}
-                onChange={(e) => handlePageChange(Number(e.target.value))}
-                className={`border rounded-lg px-2.5 py-1 text-xs outline-none cursor-pointer font-sora ${
-                  isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-950 border-slate-800 text-white'
-                }`}
-              >
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                  <option key={p} value={p} className="bg-slate-900 text-white">
-                    {isRtl ? `صفحة ${p}` : `Page ${p}`}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Jump to page input */}
-            <form onSubmit={handleJumpPageSubmit} className="flex items-center gap-1">
-              <input
-                type="number"
-                min="1"
-                max={totalPages}
-                placeholder="#"
-                value={jumpPageInput}
-                onChange={(e) => setJumpPageInput(e.target.value)}
-                className={`w-12 border rounded-lg px-2 py-1 text-xs text-center outline-none focus:border-blue-500 font-mono ${
-                  isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-950 border-slate-800 text-white'
-                }`}
-              />
-              <button
-                type="submit"
-                className={`px-2.5 py-1 rounded-lg text-xs font-sora font-semibold transition-colors ${
-                  isLight ? 'bg-slate-800 hover:bg-slate-900 text-white' : 'bg-slate-800 hover:bg-slate-700 text-white'
-                }`}
-              >
-                {isRtl ? 'ذهاب' : 'Go'}
-              </button>
-            </form>
           </div>
         </div>
       </div>
